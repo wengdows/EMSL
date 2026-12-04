@@ -1,3 +1,4 @@
+#[cfg(target_os = "linux")]
 use std::fs;
 use std::time::Instant;
 
@@ -10,6 +11,7 @@ pub struct SystemInfo {
     pub mem_usage: f32,
     pub rec_min_mb: u32,
     pub rec_max_mb: u32,
+    #[cfg_attr(not(target_os = "linux"), allow(dead_code))]
     cpu_prev: Option<(u64, u64)>, // (idle, total)
     pub last_refresh: Instant,
 }

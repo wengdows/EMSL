@@ -1,3 +1,6 @@
+// Windows 下以 GUI 子系统启动，避免弹出控制台黑框
+#![cfg_attr(target_os = "windows", windows_subsystem = "windows")]
+
 mod app;
 mod config;
 mod core;
