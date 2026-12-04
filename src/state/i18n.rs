@@ -50,12 +50,34 @@ pub fn tr(key: &str, lang: Lang) -> &'static str {
         ("language", Lang::En) => "Language",
 
         // ---- 核心类型 ----
-        ("core.vanilla", Lang::Zh) => "原版服",
+        ("core.vanilla", Lang::Zh) => "原版",
         ("core.vanilla", Lang::En) => "Vanilla",
+        ("core.paper", _) => "Paper",
+        ("core.purpur", _) => "Purpur",
+        ("core.folia", _) => "Folia",
         ("core.fabric", _) => "Fabric",
+        ("core.quilt", _) => "Quilt",
         ("core.forge", _) => "Forge",
         ("core.neoforge", _) => "NeoForge",
-        ("core.paper", _) => "Paper",
+        ("core.mohist", _) => "Mohist",
+        ("core.arclight", _) => "Arclight",
+        ("core.spigot", _) => "Spigot",
+        ("core.bukkit", _) => "Bukkit",
+        ("core.velocity", _) => "Velocity",
+        ("core.waterfall", _) => "Waterfall",
+        ("core.bungeecord", _) => "BungeeCord",
+        ("modal.core_server", Lang::Zh) => "服务端核心",
+        ("modal.core_server", Lang::En) => "Server Cores",
+        ("modal.core_proxy", Lang::Zh) => "代理端核心",
+        ("modal.core_proxy", Lang::En) => "Proxy Cores",
+        ("modal.core_auto", Lang::Zh) => "✔ 支持自动下载",
+        ("modal.core_auto", Lang::En) => "✔ Auto download supported",
+        ("modal.core_browser", Lang::Zh) => "该核心无稳定直链，将打开官方下载页；下载后请用「导入」添加",
+        ("modal.core_browser", Lang::En) => "No stable direct link. Official page will open; use Import after downloading.",
+        ("modal.browser_opened", Lang::Zh) => "已打开官方下载页，请在浏览器中下载后用「导入」添加",
+        ("modal.browser_opened", Lang::En) => "Official page opened. Download it, then use Import.",
+        ("modal.core_ver_hint", Lang::Zh) => "提示：BungeeCord 直接下载最新构建，版本可填 latest",
+        ("modal.core_ver_hint", Lang::En) => "Tip: BungeeCord downloads the latest build; version can be \"latest\"",
 
         // ---- 左侧栏 ----
         ("app.title", Lang::Zh) => "EMSL开服器",
@@ -295,11 +317,5 @@ pub fn trf(key: &str, lang: Lang, args: &[&str]) -> String {
 }
 
 pub fn core_name(c: CoreType, lang: Lang) -> &'static str {
-    match c {
-        CoreType::Vanilla => tr("core.vanilla", lang),
-        CoreType::Fabric => tr("core.fabric", lang),
-        CoreType::Forge => tr("core.forge", lang),
-        CoreType::NeoForge => tr("core.neoforge", lang),
-        CoreType::Paper => tr("core.paper", lang),
-    }
+    tr(&format!("core.{}", c.as_str()), lang)
 }

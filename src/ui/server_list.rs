@@ -42,7 +42,8 @@ pub fn show(ui: &mut egui::Ui, state: &mut AppState) {
                     };
                     let frame = egui::Frame::group(ui.style())
                         .fill(bg)
-                        .inner_margin(egui::Margin::same(6.0));
+                        .rounding(egui::Rounding::same(10.0))
+                        .inner_margin(egui::Margin::same(8.0));
                     let resp = frame
                         .show(ui, |ui| {
                             ui.set_width(ui.available_width());

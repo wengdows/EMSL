@@ -2,41 +2,115 @@ use std::collections::VecDeque;
 use std::path::PathBuf;
 use std::sync::mpsc;
 
+/// 核心类别：服务端 / 代理端
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum CoreKind {
+    Server,
+    Proxy,
+}
+
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum CoreType {
     Vanilla,
+    Paper,
+    Purpur,
+    Folia,
     Fabric,
+    Quilt,
     Forge,
     NeoForge,
-    Paper,
+    Mohist,
+    Arclight,
+    Spigot,
+    Bukkit,
+    Velocity,
+    Waterfall,
+    BungeeCord,
 }
 
 impl CoreType {
-    pub fn all() -> [CoreType; 5] {
+    pub fn all() -> [CoreType; 15] {
         [
             CoreType::Vanilla,
+            CoreType::Paper,
+            CoreType::Purpur,
+            CoreType::Folia,
             CoreType::Fabric,
+            CoreType::Quilt,
             CoreType::Forge,
             CoreType::NeoForge,
-            CoreType::Paper,
+            CoreType::Mohist,
+            CoreType::Arclight,
+            CoreType::Spigot,
+            CoreType::Bukkit,
+            CoreType::Velocity,
+            CoreType::Waterfall,
+            CoreType::BungeeCord,
         ]
     }
     pub fn as_str(self) -> &'static str {
         match self {
             CoreType::Vanilla => "vanilla",
+            CoreType::Paper => "paper",
+            CoreType::Purpur => "purpur",
+            CoreType::Folia => "folia",
             CoreType::Fabric => "fabric",
+            CoreType::Quilt => "quilt",
             CoreType::Forge => "forge",
             CoreType::NeoForge => "neoforge",
-            CoreType::Paper => "paper",
+            CoreType::Mohist => "mohist",
+            CoreType::Arclight => "arclight",
+            CoreType::Spigot => "spigot",
+            CoreType::Bukkit => "bukkit",
+            CoreType::Velocity => "velocity",
+            CoreType::Waterfall => "waterfall",
+            CoreType::BungeeCord => "bungeecord",
         }
     }
     pub fn parse(s: &str) -> CoreType {
         match s.to_ascii_lowercase().as_str() {
+            "paper" => CoreType::Paper,
+            "purpur" => CoreType::Purpur,
+            "folia" => CoreType::Folia,
             "fabric" => CoreType::Fabric,
+            "quilt" => CoreType::Quilt,
             "forge" => CoreType::Forge,
             "neoforge" => CoreType::NeoForge,
-            "paper" => CoreType::Paper,
+            "mohist" => CoreType::Mohist,
+            "arclight" => CoreType::Arclight,
+            "spigot" => CoreType::Spigot,
+            "bukkit" => CoreType::Bukkit,
+            "velocity" => CoreType::Velocity,
+            "waterfall" => CoreType::Waterfall,
+            "bungeecord" => CoreType::BungeeCord,
             _ => CoreType::Vanilla,
+        }
+    }
+    pub fn kind(self) -> CoreKind {
+        match self {
+            CoreType::Velocity | CoreType::Waterfall | CoreType::BungeeCord => CoreKind::Proxy,
+            _ => CoreKind::Server,
+        }
+    }
+    /// 是否可在程序内直接下载（有稳定直链）；否则引导到官方页面。
+    pub fn auto_download(self) -> bool {
+        matches!(
+            self,
+            CoreType::Vanilla
+                | CoreType::Paper
+                | CoreType::Purpur
+                | CoreType::Folia
+                | CoreType::Fabric
+                | CoreType::Velocity
+                | CoreType::Waterfall
+                | CoreType::BungeeCord
+        )
+    }
+    /// 下载后保存的默认文件名
+    pub fn jar_file_name(self, version: &str) -> String {
+        match self {
+            CoreType::BungeeCord => "BungeeCord.jar".to_string(),
+            _ => format!("{}-{}.jar", self.as_str(), version),
         }
     }
 }

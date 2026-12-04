@@ -15,6 +15,6 @@ fn main() -> eframe::Result<()> {
     eframe::run_native(
         "EMSL",
         opts,
-        Box::new(|_cc| Ok(Box::new(app::EmslApp::new()))),
+        Box::new(|cc| Ok(Box::new(app::EmslApp::new(cc)))),
     )
 }

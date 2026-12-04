@@ -5,11 +5,32 @@ pub struct EmslApp {
 }
 
 impl EmslApp {
-    pub fn new() -> Self {
+    pub fn new(cc: &eframe::CreationContext<'_>) -> Self {
+        setup_style(&cc.egui_ctx);
         Self {
             state: AppState::new(),
         }
     }
+}
+
+/// 全局圆角与视觉风格
+fn setup_style(ctx: &egui::Context) {
+    let mut style = (*ctx.style()).clone();
+
+    let widget_rounding = egui::Rounding::same(8.0);
+    style.visuals.window_rounding = egui::Rounding::same(12.0);
+    style.visuals.menu_rounding = egui::Rounding::same(8.0);
+    style.visuals.widgets.noninteractive.rounding = widget_rounding;
+    style.visuals.widgets.inactive.rounding = widget_rounding;
+    style.visuals.widgets.hovered.rounding = widget_rounding;
+    style.visuals.widgets.active.rounding = widget_rounding;
+    style.visuals.widgets.open.rounding = widget_rounding;
+
+    // 更舒适的内外边距
+    style.spacing.item_spacing = egui::vec2(7.0, 6.0);
+    style.spacing.button_padding = egui::vec2(9.0, 4.0);
+
+    ctx.set_style(style);
 }
 
 impl eframe::App for EmslApp {

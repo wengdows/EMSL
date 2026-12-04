@@ -16,8 +16,16 @@ impl JavaInstall {
 /// 根据核心与版本推断所需的 Java 主版本号。
 /// 规则（近似）：>=1.21.6 或 Paper 26.x → Java 25；>=1.20.5 → 21；>=1.17 → 17；否则 8。
 pub fn required_java_for(core: crate::state::server::CoreType, version: &str) -> u32 {
+    use crate::state::server::CoreType;
+    // 代理端统一使用 Java 17
+    if matches!(
+        core,
+        CoreType::Velocity | CoreType::Waterfall | CoreType::BungeeCord
+    ) {
+        return 17;
+    }
     // Paper 新主版本号（如 26.2）直接要求 Java 25
-    if matches!(core, crate::state::server::CoreType::Paper) {
+    if matches!(core, CoreType::Paper) {
         if let Some(first) = version.split('.').next() {
             if let Ok(major) = first.parse::<u32>() {
                 if major >= 26 {

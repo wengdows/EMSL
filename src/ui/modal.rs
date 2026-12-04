@@ -2,7 +2,7 @@ use crate::core::{server_manager, util};
 use crate::state::app_state::AppState;
 use crate::state::i18n::{core_name, Lang};
 use crate::state::modal::Modal;
-use crate::state::server::CoreType;
+use crate::state::server::{CoreKind, CoreType};
 use egui::{Color32, Layout, RichText};
 
 /// 渲染弹窗遮罩栈：仅当栈非空时绘制全屏淡化层 + 栈顶弹窗。
@@ -203,23 +203,64 @@ fn render_java_download(ui: &mut egui::Ui, state: &mut AppState, ver: u32) {
 }
 
 fn render_jar_download(ui: &mut egui::Ui, state: &mut AppState) {
-    ui.label(RichText::new(state.t("modal.core_type")).strong());
+    let server_label = state.t("modal.core_server");
+    let proxy_label = state.t("modal.core_proxy");
+
+    // 服务端核心
+    ui.label(RichText::new(server_label).strong());
     ui.horizontal_wrapped(|ui| {
         for c in CoreType::all() {
-            let sel = state.jar_pick_core == c;
-            if ui
-                .selectable_label(sel, core_name(c, state.lang))
-                .clicked()
-            {
+            if c.kind() != CoreKind::Server {
+                continue;
+            }
+            if core_pick(ui, state, c) {
                 state.jar_pick_core = c;
             }
         }
     });
+    ui.add_space(4.0);
+
+    // 代理端核心
+    ui.label(RichText::new(proxy_label).strong());
+    ui.horizontal_wrapped(|ui| {
+        for c in CoreType::all() {
+            if c.kind() != CoreKind::Proxy {
+                continue;
+            }
+            if core_pick(ui, state, c) {
+                state.jar_pick_core = c;
+                if c == CoreType::BungeeCord && state.jar_pick_version.trim().is_empty() {
+                    state.jar_pick_version = "latest".to_string();
+                }
+            }
+        }
+    });
+
+    // 下载方式提示
+    if state.jar_pick_core.auto_download() {
+        ui.colored_label(Color32::LIGHT_GREEN, state.t("modal.core_auto"));
+    } else {
+        ui.colored_label(
+            Color32::from_rgb(240u8, 190u8, 60u8),
+            state.t("modal.core_browser"),
+        );
+    }
+    if state.jar_pick_core == CoreType::BungeeCord {
+        ui.label(RichText::new(state.t("modal.core_ver_hint")).weak().small());
+    }
+
     ui.horizontal(|ui| {
         ui.label(state.t("modal.version"));
         ui.text_edit_singleline(&mut state.jar_pick_version);
     });
-    download_progress_ui(ui, state);
+    if state.download.done
+        && state.download.error.is_none()
+        && !state.jar_pick_core.auto_download()
+    {
+        ui.colored_label(Color32::LIGHT_GREEN, state.t("modal.browser_opened"));
+    } else {
+        download_progress_ui(ui, state);
+    }
     ui.horizontal(|ui| {
         if ui.button(state.t("cancel")).clicked() {
             state.download.reset();
@@ -236,6 +277,11 @@ fn render_jar_download(ui: &mut egui::Ui, state: &mut AppState) {
             );
         }
     });
+}
+
+fn core_pick(ui: &mut egui::Ui, state: &AppState, c: CoreType) -> bool {
+    ui.selectable_label(state.jar_pick_core == c, core_name(c, state.lang))
+        .clicked()
 }
 
 fn render_select_java(ui: &mut egui::Ui, state: &mut AppState) {
