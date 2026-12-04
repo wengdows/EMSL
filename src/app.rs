@@ -40,6 +40,7 @@ impl eframe::App for EmslApp {
         self.state.drain_server_events();
         self.state.download.poll();
         self.state.apply_download_result();
+        self.state.update.poll();
 
         // 支持拖拽 JAR 到窗口直接导入
         let dropped: Vec<egui::DroppedFile> =

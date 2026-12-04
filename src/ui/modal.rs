@@ -1,3 +1,4 @@
+use crate::core::update::UpdateState;
 use crate::core::{server_manager, util};
 use crate::state::app_state::AppState;
 use crate::state::i18n::{core_name, Lang};
@@ -85,14 +86,60 @@ fn render_about(ui: &mut egui::Ui, state: &mut AppState) {
     link_row(ui, "Bilibili", "https://space.bilibili.com/3546718595451750");
     link_row(ui, "GitHub", "https://github.com/wengdows/EMSL");
     ui.separator();
-    ui.horizontal(|ui| {
-        ui.label(state.t("modal.update"));
-        ui.colored_label(Color32::LIGHT_GREEN, state.t("modal.refreshed"));
-    });
-    ui.label(format!("{}: {}", state.t("modal.cur_ver"), state.t("version")));
-    ui.label(format!("{}: {}", state.t("modal.latest_ver"), state.t("version")));
-    ui.add_enabled(false, egui::Button::new(state.t("modal.upgrade")));
-    ui.add(egui::ProgressBar::new(0.0));
+
+    ui.label(RichText::new(state.t("modal.update")).strong());
+    ui.label(format!(
+        "{}: {}",
+        state.t("modal.cur_ver"),
+        state.t("version")
+    ));
+
+    // 更新状态（从 GitHub Releases 获取）
+    let st = state.update.state.clone();
+    match st {
+        UpdateState::Idle => {
+            let label = state.t("modal.check_update");
+            if ui.button(label).clicked() {
+                state.update.check();
+            }
+        }
+        UpdateState::Checking => {
+            ui.horizontal(|ui| {
+                ui.spinner();
+                ui.label(state.t("modal.checking"));
+            });
+        }
+        UpdateState::UpToDate { latest } => {
+            ui.colored_label(Color32::LIGHT_GREEN, state.t("modal.up_to_date"));
+            ui.label(format!(
+                "{}: {}",
+                state.t("modal.latest_ver"),
+                latest
+            ));
+            let label = state.t("modal.check_update");
+            if ui.button(label).clicked() {
+                state.update.check();
+            }
+        }
+        UpdateState::Available { latest, url } => {
+            ui.colored_label(
+                Color32::from_rgb(240u8, 190u8, 60u8),
+                state.tf("modal.new_version", &[&latest]),
+            );
+            let link = url.clone();
+            let label = state.t("modal.go_download");
+            if ui.button(label).clicked() {
+                util::open_url(&link);
+            }
+        }
+        UpdateState::Failed(e) => {
+            ui.colored_label(Color32::LIGHT_RED, state.tf("modal.update_failed", &[&e]));
+            let label = state.t("modal.check_update");
+            if ui.button(label).clicked() {
+                state.update.check();
+            }
+        }
+    }
 }
 
 fn render_settings(ui: &mut egui::Ui, state: &mut AppState) {

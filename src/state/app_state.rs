@@ -2,6 +2,7 @@ use crate::config::{self, AppConfig};
 use crate::core::download::{DownloadKind, DownloadState};
 use crate::core::server_manager::{self, StartError, ServerMsg};
 use crate::core::system::SystemInfo;
+use crate::core::update::UpdateChecker;
 use crate::state::i18n::{tr, trf, Lang};
 use crate::state::modal::Modal;
 use crate::state::server::{CoreType, NewServerForm, ServerInstance, ServerStatus};
@@ -17,6 +18,7 @@ pub struct AppState {
     pub form: NewServerForm,
     pub system: SystemInfo,
     pub download: DownloadState,
+    pub update: UpdateChecker,
     pub server_tx: mpsc::Sender<(String, ServerMsg)>,
     pub server_rx: mpsc::Receiver<(String, ServerMsg)>,
     pub jar_pick_core: CoreType,
@@ -62,6 +64,7 @@ impl AppState {
             form,
             system: SystemInfo::default(),
             download: DownloadState::default(),
+            update: UpdateChecker::default(),
             server_tx,
             server_rx,
             jar_pick_core: CoreType::Paper,

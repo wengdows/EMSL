@@ -31,7 +31,7 @@ impl Lang {
 pub fn tr(key: &str, lang: Lang) -> &'static str {
     match (key, lang) {
         // ---- 通用 ----
-        ("version", _) => "V1.0.0",
+        ("version", _) => concat!("V", env!("CARGO_PKG_VERSION")),
         ("about", Lang::Zh) => "关于",
         ("about", Lang::En) => "About",
         ("close", Lang::Zh) => "关闭",
@@ -218,6 +218,18 @@ pub fn tr(key: &str, lang: Lang) -> &'static str {
         ("modal.update", Lang::En) => "Update",
         ("modal.refreshed", Lang::Zh) => "已刷新",
         ("modal.refreshed", Lang::En) => "Refreshed",
+        ("modal.check_update", Lang::Zh) => "检查更新",
+        ("modal.check_update", Lang::En) => "Check for Updates",
+        ("modal.checking", Lang::Zh) => "正在检查更新...",
+        ("modal.checking", Lang::En) => "Checking for updates...",
+        ("modal.up_to_date", Lang::Zh) => "已是最新版本",
+        ("modal.up_to_date", Lang::En) => "Already up to date",
+        ("modal.new_version", Lang::Zh) => "发现新版本 {0}",
+        ("modal.new_version", Lang::En) => "New version {0} available",
+        ("modal.go_download", Lang::Zh) => "前往下载",
+        ("modal.go_download", Lang::En) => "Download",
+        ("modal.update_failed", Lang::Zh) => "检查失败：{0}",
+        ("modal.update_failed", Lang::En) => "Check failed: {0}",
         ("modal.cur_ver", Lang::Zh) => "当前版本",
         ("modal.cur_ver", Lang::En) => "Current",
         ("modal.latest_ver", Lang::Zh) => "最新版本",
